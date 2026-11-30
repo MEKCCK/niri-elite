@@ -11,7 +11,7 @@
 
 pkgname=niri-elite-git
 _pkgname=niri-elite
-pkgver=r3448.gcd68444
+pkgver=r3449.gd22d295
 pkgrel=1
 pkgdesc="Scrollable-tiling Wayland compositor (fork: grid overview, liquid glass, built-in portal)"
 arch=(x86_64 aarch64)

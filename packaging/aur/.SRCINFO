@@ -1,6 +1,6 @@
 pkgbase = niri-elite-git
 	pkgdesc = Scrollable-tiling Wayland compositor (fork: grid overview, liquid glass, built-in portal)
-	pkgver = r3448.gcd68444
+	pkgver = r3449.gd22d295
 	pkgrel = 1
 	url = https://github.com/MEKCCK/niri-elite
 	arch = x86_64
@@ -31,7 +31,7 @@ pkgbase = niri-elite-git
 	optdepends = swaybg: wallpaper tool
 	optdepends = swaylock: screen locker
 	optdepends = polkit-gnome: authentication agent for privileged applications
-	provides = niri=r3448.gcd68444
+	provides = niri=r3449.gd22d295
 	provides = wayland-compositor
 	conflicts = niri
 	conflicts = niri-git
