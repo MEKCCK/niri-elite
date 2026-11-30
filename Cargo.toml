@@ -12,7 +12,16 @@ authors = ["Ivan Molodetskikh <yalterz@gmail.com>"]
 license = "GPL-3.0-or-later"
 edition = "2021"
 repository = "https://github.com/niri-wm/niri"
-rust-version = "1.87"
+rust-version = "1.88"
+
+[workspace.lints.clippy]
+new_without_default = "allow"
+collapsible_match = "allow"
+needless_bool = "allow"
+
+# Silence, Clippy
+# A Smithay user is talking
+too_many_arguments = "allow"
 
 [workspace.dependencies]
 anyhow = "1.0.104"
@@ -28,13 +37,13 @@ tracy-client = { version = "0.18.5", default-features = false }
 [workspace.dependencies.smithay]
 # version = "0.4.1"
 git = "https://github.com/MEKCCK/smithay.git"
-rev = "66b06706369ac97bbac2ef7711f7e85dd0d5a4fb"
+rev = "237643f8c4d54ea3891a40f313d3b49233c24df8"
 default-features = false
 
 [workspace.dependencies.smithay-drm-extras]
 # version = "0.1.0"
 git = "https://github.com/MEKCCK/smithay.git"
-rev = "66b06706369ac97bbac2ef7711f7e85dd0d5a4fb"
+rev = "237643f8c4d54ea3891a40f313d3b49233c24df8"
 # path = "../smithay/smithay-drm-extras"
 
 [package]
@@ -152,9 +161,8 @@ profile-with-tracy-allocations = ["profile-with-tracy"]
 # Enables dinit integration (global environment).
 dinit = []
 
-[lints.clippy]
-new_without_default = "allow"
-collapsible_match = "allow"
+[lints]
+workspace = true
 
 [profile.release]
 debug = "line-tables-only"

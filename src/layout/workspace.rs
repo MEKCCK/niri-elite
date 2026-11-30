@@ -2123,7 +2123,6 @@ impl<W: LayoutElement> Workspace<W> {
         )
     }
 
-    #[allow(clippy::too_many_arguments)]
     pub fn add_tile(
         &mut self,
         mut tile: Tile<W>,
@@ -2439,9 +2438,19 @@ impl<W: LayoutElement> Workspace<W> {
         });
         toplevel.with_pending_state(|state| {
             if state.states.contains(xdg_toplevel::State::Fullscreen) {
-                state.size = Some(self.view_size.to_i32_round());
+                let size = self.view_size.to_i32_round();
+
+                // We ignore the window's requested min/max here, but still apply our own.
+                let size = rules.apply_max_size(size);
+                let size = rules.apply_min_size(size);
+                state.size = Some(size);
             } else if state.states.contains(xdg_toplevel::State::Maximized) {
-                state.size = Some(self.working_area.size.to_i32_round());
+                let size = self.working_area.size.to_i32_round();
+
+                // We ignore the window's requested min/max here, but still apply our own.
+                let size = rules.apply_max_size(size);
+                let size = rules.apply_min_size(size);
+                state.size = Some(size);
             } else {
                 let size =
                     self.new_window_size(width, height, is_floating, rules, (min_size, max_size));
@@ -2638,7 +2647,7 @@ impl<W: LayoutElement> Workspace<W> {
         self.has_minimized_window(&id).then_some(id)
     }
 
-    pub fn move_left(&mut self) -> bool {
+    pub fn move_left(&mut self, focus: bool) -> bool {
         if let Some(id) = self.grid_minimized_focus() {
             return self
                 .scrolling
@@ -2649,11 +2658,11 @@ impl<W: LayoutElement> Workspace<W> {
             true
         } else {
             let targets = self.move_targets();
-            self.scrolling.move_left(targets)
+            self.scrolling.move_left(targets, focus)
         }
     }
 
-    pub fn move_right(&mut self) -> bool {
+    pub fn move_right(&mut self, focus: bool) -> bool {
         if let Some(id) = self.grid_minimized_focus() {
             return self
                 .scrolling
@@ -2664,11 +2673,11 @@ impl<W: LayoutElement> Workspace<W> {
             true
         } else {
             let targets = self.move_targets();
-            self.scrolling.move_right(targets)
+            self.scrolling.move_right(targets, focus)
         }
     }
 
-    pub fn move_column_to_first(&mut self) {
+    pub fn move_column_to_first(&mut self, focus: bool) {
         if let Some(id) = self.grid_minimized_focus() {
             self.scrolling.move_minimized_column_to(&id, 0);
             return;
@@ -2677,10 +2686,10 @@ impl<W: LayoutElement> Workspace<W> {
             return;
         }
         let targets = self.move_targets();
-        self.scrolling.move_column_to_first(targets);
+        self.scrolling.move_column_to_first(targets, focus);
     }
 
-    pub fn move_column_to_last(&mut self) {
+    pub fn move_column_to_last(&mut self, focus: bool) {
         if let Some(id) = self.grid_minimized_focus() {
             let last = self.scrolling.columns().count().saturating_sub(1);
             self.scrolling.move_minimized_column_to(&id, last);
@@ -2690,10 +2699,10 @@ impl<W: LayoutElement> Workspace<W> {
             return;
         }
         let targets = self.move_targets();
-        self.scrolling.move_column_to_last(targets);
+        self.scrolling.move_column_to_last(targets, focus);
     }
 
-    pub fn move_column_to_index(&mut self, index: usize) {
+    pub fn move_column_to_index(&mut self, index: usize, focus: bool) {
         if let Some(id) = self.grid_minimized_focus() {
             self.scrolling
                 .move_minimized_column_to(&id, index.saturating_sub(1));
@@ -2703,10 +2712,10 @@ impl<W: LayoutElement> Workspace<W> {
             return;
         }
         let targets = self.move_targets();
-        self.scrolling.move_column_to_index(index, targets);
+        self.scrolling.move_column_to_index(index, targets, focus);
     }
 
-    pub fn move_down(&mut self) -> bool {
+    pub fn move_down(&mut self, focus: bool) -> bool {
         // A minimized cell is alone in its placeholder column: there is nothing to move within it.
         if self.grid_minimized_focus().is_some() {
             return false;
@@ -2715,11 +2724,11 @@ impl<W: LayoutElement> Workspace<W> {
             self.floating.move_down();
             true
         } else {
-            self.scrolling.move_down()
+            self.scrolling.move_down(focus)
         }
     }
 
-    pub fn move_up(&mut self) -> bool {
+    pub fn move_up(&mut self, focus: bool) -> bool {
         if self.grid_minimized_focus().is_some() {
             return false;
         }
@@ -2727,7 +2736,7 @@ impl<W: LayoutElement> Workspace<W> {
             self.floating.move_up();
             true
         } else {
-            self.scrolling.move_up()
+            self.scrolling.move_up(focus)
         }
     }
 
@@ -2763,7 +2772,7 @@ impl<W: LayoutElement> Workspace<W> {
         self.scrolling.expel_from_column();
     }
 
-    pub fn swap_window_in_direction(&mut self, direction: ScrollDirection) {
+    pub fn swap_window_in_direction(&mut self, direction: ScrollDirection, focus: bool) {
         if let Some(id) = self.grid_minimized_focus() {
             self.scrolling
                 .move_minimized_column_in_direction(&id, direction);
@@ -2773,7 +2782,7 @@ impl<W: LayoutElement> Workspace<W> {
             return;
         }
         let targets = self.move_targets();
-        self.scrolling.swap_window_in_direction(direction, targets);
+        self.scrolling.swap_window_in_direction(direction, targets, focus);
     }
 
     pub fn toggle_column_tabbed_display(&mut self) {
@@ -3979,15 +3988,18 @@ impl<W: LayoutElement> Workspace<W> {
             let view_rect = Rectangle::new(Point::from((0., 0.)), self.view_size);
             if self.is_floating_visible() {
                 for closing in self.floating.closing_windows() {
-                    let elem = closing.render(ctx.as_gles(), view_rect, Scale::from(scale));
-                    let elem: FloatingSpaceRenderElement<R> = elem.into();
-                    push(elem.into());
+                    if let Some(elem) = closing.render(ctx.as_gles(), view_rect, Scale::from(scale))
+                    {
+                        let elem: FloatingSpaceRenderElement<R> = elem.into();
+                        push(elem.into());
+                    }
                 }
             }
             for closing in self.scrolling.closing_windows() {
-                let elem = closing.render(ctx.as_gles(), view_rect, Scale::from(scale));
-                let elem: ScrollingSpaceRenderElement<R> = elem.into();
-                push(elem.into());
+                if let Some(elem) = closing.render(ctx.as_gles(), view_rect, Scale::from(scale)) {
+                    let elem: ScrollingSpaceRenderElement<R> = elem.into();
+                    push(elem.into());
+                }
             }
         }
     }

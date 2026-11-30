@@ -28,7 +28,9 @@ struct SetUp {
 
 // Three columns, the first one active, and the grid overview open.
 fn set_up(config: &str) -> SetUp {
-    let config = Config::parse_mem(config).unwrap();
+    let mut config = Config::parse_mem(config).unwrap();
+    // These tests use explicit 100×100 windows, not the default column width.
+    config.layout.default_column_width = None;
     let mut f = Fixture::with_config(config);
     f.add_output(1, (1920, 1080));
     let id = f.add_client();

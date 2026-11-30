@@ -271,6 +271,7 @@ impl From<MagnifierBind> for Bind {
             repeat: x
                 .repeat
                 .unwrap_or(x.action != MagnifierAction::ToggleMagnifier),
+            pass_through: None,
             cooldown: None,
             allow_when_locked: false,
             allow_inhibiting: x.allow_inhibiting,

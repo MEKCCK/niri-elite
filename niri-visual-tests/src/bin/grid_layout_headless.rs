@@ -511,7 +511,7 @@ fn main() -> anyhow::Result<()> {
                 &mut layout,
                 &mut renderer,
                 &format!("move_right_{n}"),
-                &mut |layout| layout.move_right(),
+                &mut |layout| layout.move_right(true),
             )?;
         }
         for n in 0..5 {
@@ -519,7 +519,7 @@ fn main() -> anyhow::Result<()> {
                 &mut layout,
                 &mut renderer,
                 &format!("move_left_{n}"),
-                &mut |layout| layout.move_left(),
+                &mut |layout| layout.move_left(true),
             )?;
         }
         return Ok(());

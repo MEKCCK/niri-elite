@@ -370,6 +370,15 @@ input {
 }
 ```
 
+<sup>Since: next release</sup> You can optionally set `outputs-only`.
+When true, focus only changes between monitors, instead of individual windows.
+
+```kdl
+input {
+    focus-follows-mouse outputs-only=true
+}
+```
+
 #### `confine-mouse-to-fullscreen`
 
 <sup>Since: next release</sup>

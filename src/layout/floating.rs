@@ -1179,8 +1179,9 @@ impl<W: LayoutElement> FloatingSpace<W> {
     ) {
         let scale = Scale::from(self.scale);
         for closing in self.closing_windows.iter().rev() {
-            let elem = closing.render(ctx.as_gles(), view_rect, scale);
-            push(elem.into());
+            if let Some(elem) = closing.render(ctx.as_gles(), view_rect, scale) {
+                push(elem.into());
+            }
         }
     }
 

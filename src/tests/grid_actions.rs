@@ -6,6 +6,7 @@ use smithay::desktop::Window;
 use smithay::utils::Point;
 
 use super::*;
+use smithay::backend::input::InputTime;
 
 fn add_window(f: &mut Fixture, id: ClientId) {
     let window = f.client(id).create_window();
@@ -68,7 +69,7 @@ fn expand_column_in_grid_expands_the_selected_column() {
         .column_width();
 
     f.niri_state()
-        .do_action(Action::ExpandColumnToAvailableWidth, false);
+        .do_action(Action::ExpandColumnToAvailableWidth, false, InputTime::now());
 
     // It used to expand the column of the window active before the grid opened, then activate
     // the selected one.
@@ -103,13 +104,14 @@ fn by_id_actions_in_grid_leave_the_grid_alone() {
         .unwrap();
 
     f.niri_state()
-        .do_action(Action::FullscreenWindowById(id), false);
+        .do_action(Action::FullscreenWindowById(id), false, InputTime::now());
     f.niri_state().do_action(
         Action::SetWindowWidthById {
             id,
             change: SizeChange::SetProportion(30.),
         },
         false,
+        InputTime::now(),
     );
 
     // These used to close the grid and activate its selection, which wasn't the window named
@@ -123,6 +125,7 @@ fn by_id_actions_in_grid_leave_the_grid_alone() {
 fn hovering_grid_cells_does_not_focus_them() {
     let mut config = Config::default();
     config.input.focus_follows_mouse = Some(FocusFollowsMouse {
+        outputs_only: None,
         max_scroll_amount: None,
     });
     let mut f = Fixture::with_config(config);

@@ -300,7 +300,7 @@ fn main() -> anyhow::Result<()> {
             2000,
             &format!("{out_dir}/b1_open.png"),
         )?;
-        layout.move_left();
+        layout.move_left(true);
         for (t, name) in [
             (2080, "b2_move_early"),
             (2200, "b3_move_mid"),
