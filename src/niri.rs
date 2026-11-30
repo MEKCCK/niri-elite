@@ -1742,7 +1742,11 @@ impl State {
             }
 
             self.niri.keyboard_focus.clone_from(&focus);
+            #[cfg(feature = "agent")]
+            let agent_focus = focus.surface().cloned();
             keyboard.set_focus(self, focus.into_surface(), SERIAL_COUNTER.next_serial());
+            #[cfg(feature = "agent")]
+            self.agent_on_user_focus(agent_focus.as_ref());
 
             // FIXME: can be more granular.
             self.niri.queue_redraw_all();
@@ -2685,19 +2689,32 @@ impl State {
             location,
         };
         let grab = PickColorGrab::new(start_data, copy_to_clipboard);
-        pointer.set_grab(self, grab, SERIAL_COUNTER.next_serial(), Focus::Clear);
+        pointer.set_grab(self, grab, SERIAL_COUNTER.next_serial(), Focus::Keep);
         self.niri.pick_color = Some(tx);
         // The magnifier replaces the cursor.
         self.niri
             .cursor_manager
             .set_cursor_image(CursorImageStatus::Hidden);
+        // The grab takes the pointer focus away here, unless a button is still held from the
+        // click that opened the picker: that client must get its release first.
+        let under = self.niri.contents_under(location);
+        pointer.motion(
+            self,
+            under.surface,
+            &MotionEvent {
+                location,
+                serial: SERIAL_COUNTER.next_serial(),
+                time: InputTime::now(),
+            },
+        );
         self.update_pick_color_magnifier(location);
         self.niri.queue_redraw_all();
     }
 
     /// Captures the screen around the pointer and updates the color picker magnifier.
     ///
-    /// Must not lock the pointer: this is called from inside the pointer grab.
+    /// Renders, which may lock the pointer: never call this from inside a pointer grab, use
+    /// `PickColorUi::request_capture()` there.
     pub fn update_pick_color_magnifier(&mut self, location: Point<f64, Logical>) {
         if !self.niri.pick_color_ui.is_open() {
             return;
@@ -3839,8 +3856,9 @@ impl Niri {
         seat.add_pointer();
 
         #[cfg(feature = "agent")]
-        let mut agent = (!config_.agent.off)
-            .then(|| crate::agent::AgentState::new(&mut seat_state, &display_handle, &config_));
+        let mut agent = (!config_.agent.off).then(|| {
+            crate::agent::AgentState::new(&mut seat_state, &display_handle, &config_, &seat)
+        });
 
         let cursor_shape_manager_state = CursorShapeManagerState::new::<State>(&display_handle);
         let cursor_manager =

@@ -4811,11 +4811,6 @@ impl<W: LayoutElement> ScrollingSpace<W> {
     }
 
     #[cfg(test)]
-    pub fn view_offset_stationary(&self) -> f64 {
-        self.view_offset.stationary()
-    }
-
-    #[cfg(test)]
     pub fn closing_window_render_positions(
         &self,
     ) -> impl Iterator<Item = Point<f64, Logical>> + '_ {
