@@ -102,7 +102,7 @@ DRM async flips, the agent seat's per-client seat filter (SHORiN's fork only), a
 HDR, which needs connector colour state and the colour management protocol.
 Instead of stacking `[patch]` redirects, this build pins
 [`MEKCCK/smithay`](https://github.com/MEKCCK/smithay), branch
-`elite-color-management-2026-12`: urayde's async flip and tearing commits plus SHORiN's
+`elite-color-management`: urayde's async flip and tearing commits plus SHORiN's
 `seat: allow filtering which clients see a seat global`, with
 `dividebysandwich`'s `drm: support connector color state in atomic commits` and
 the `losnoco` colour management module (the version with custom primaries,
